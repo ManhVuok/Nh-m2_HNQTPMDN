@@ -25,9 +25,11 @@ class NhanVien(models.Model):
     que_quan = fields.Char("Quê quán", required=True)
     email = fields.Char("Email", required=True)
     so_dien_thoai = fields.Char("Số điện thoại", required=True)
+    telegram_chat_id = fields.Char("Telegram Chat ID", help="ID chat để gửi thông báo lương")
     anh = fields.Binary("Ảnh")
     phong_ban_id = fields.Many2one("phong_ban", string="Phòng ban", compute="_compute_cong_tac", store=True)
     chuc_vu_id = fields.Many2one("chuc_vu", string="Chức vụ", compute="_compute_cong_tac", store=True)
+    muc_luong_co_ban = fields.Float("Mức lương cơ bản", default=5000000)
     
     lich_su_cong_tac_ids = fields.One2many(
         "lich_su_cong_tac", 
@@ -58,14 +60,22 @@ class NhanVien(models.Model):
             if record.tuoi < 18:
                 raise ValidationError("Tuổi không được nhỏ hơn 18")
     
-    @api.depends("lich_su_cong_tac_ids")
+    _sql_constraints = [
+        ('ma_dinh_danh_uniq', 'unique (ma_dinh_danh)', 'Mã định danh nhân viên phải là duy nhất!'),
+        ('email_uniq', 'unique (email)', 'Email nhân viên đã tồn tại!'),
+    ]
+    
+    @api.depends("lich_su_cong_tac_ids.trang_thai", "lich_su_cong_tac_ids.loai_chuc_vu")
     def _compute_cong_tac(self):
+        # Optimization: Fetch all related records in batch if possible, 
+        # but for One2many inverse, iterating is often acceptable if pre-fetched.
+        # However, we can optimize by avoiding the search if we trust the One2many relation.
         for record in self:
-            if record.lich_su_cong_tac_ids:
-                lich_su = self.env['lich_su_cong_tac'].search([
-                    ('nhan_vien_id', '=', record.id),
-                    ('loai_chuc_vu', '=', "Chính"),
-                    ('trang_thai', '=', "Đang giữ")  # Kiểm tra giá trị chính xác trong DB
-                ], limit=1)
-                record.chuc_vu_id = lich_su.chuc_vu_id.id if lich_su else False
-                record.phong_ban_id = lich_su.phong_ban_id.id if lich_su else False
+            # Filter in Python memory instead of DB query to avoid N+1 if data is pre-fetched
+            current_job = next(
+                (ls for ls in record.lich_su_cong_tac_ids 
+                 if ls.loai_chuc_vu == 'Chính' and ls.trang_thai == 'Đang giữ'), 
+                None
+            )
+            record.chuc_vu_id = current_job.chuc_vu_id.id if current_job else False
+            record.phong_ban_id = current_job.phong_ban_id.id if current_job else False

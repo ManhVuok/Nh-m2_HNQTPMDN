@@ -19,8 +19,10 @@
                             <field name="que_quan"/>
                             <field name="email"/>
                             <field name="so_dien_thoai"/>
+                            <field name="telegram_chat_id" placeholder="VD: 123456789"/>
                             <field name="phong_ban_id"/>
                             <field name="chuc_vu_id"/>
+                            <field name="muc_luong_co_ban" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                             <field name="anh" widget="image" class="oe_avatar"/>
                         </group>
                         <notebook>

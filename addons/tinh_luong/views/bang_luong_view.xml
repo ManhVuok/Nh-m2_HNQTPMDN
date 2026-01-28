@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bang_luong_form" model="ir.ui.view">
+        <field name="name">bang.luong.form</field>
+        <field name="model">bang.luong</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Xác nhận" type="object" states="draft" class="oe_highlight"/>
+                    <button name="action_update_data" string="Cập nhật dữ liệu" type="object" states="draft" icon="fa-refresh"/>
+                    <button name="action_explain_salary_with_ai" string="Giải thích với AI" type="object" states="draft,confirmed" class="oe_highlight" icon="fa-magic"/>
+                    <button name="action_send_telegram" string="Gửi Telegram" type="object" states="confirmed,paid" class="oe_highlight" icon="fa-paper-plane"/>
+                    <button name="action_paid" string="Thanh toán" type="object" states="confirmed" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nhan_vien_id"/>
+                            <field name="thang_nam"/>
+                            <field name="so_cong_chuan"/>
+                            <field name="so_cong_thuc_te"/>
+                        </group>
+                        <group>
+                            <field name="luong_co_ban" widget="monetary"/>
+                            <field name="phu_cap" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Giải trình AI">
+                            <field name="giai_trinh_luong" placeholder="Nhấn nút 'Giải thích với AI' để xem chi tiết..."/>
+                        </page>
+                        <page string="Chi tiết Phạt">
+                            <group>
+                                <field name="tong_phut_di_muon"/>
+                                <field name="tong_phut_ve_som"/>
+                                <field name="tien_phat" widget="monetary"/>
+                            </group>
+                            <label for="cham_cong_ids" string="Dữ liệu chấm công"/>
+                            <field name="cham_cong_ids">
+                                <tree>
+                                    <field name="ngay_cham_cong"/>
+                                    <field name="ca_lam"/>
+                                    <field name="phut_di_muon"/>
+                                    <field name="phut_ve_som"/>
+                                    <field name="trang_thai"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="thuc_linh" class="oe_subtotal_footer_separator" widget="monetary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bang_luong_tree" model="ir.ui.view">
+        <field name="name">bang.luong.tree</field>
+        <field name="model">bang.luong</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="nhan_vien_id"/>
+                <field name="thang_nam"/>
+                <field name="luong_co_ban" optional="show"/>
+                <field name="tien_phat" optional="show"/>
+                <field name="thuc_linh"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'paid'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_bang_luong" model="ir.actions.act_window">
+        <field name="name">Bảng Lương</field>
+        <field name="res_model">bang.luong</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

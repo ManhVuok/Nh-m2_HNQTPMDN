@@ -18,6 +18,7 @@ class BangChamCong(models.Model):
     # Basic fields
     nhan_vien_id = fields.Many2one('nhan_vien', string="Nhân viên", required=True)
     ngay_cham_cong = fields.Date("Ngày chấm công", required=True)
+    quan_ly_cham_cong_ngay_id = fields.Many2one('quan_ly_cham_cong_ngay', string="Quản lý ngày")
 
     Id_BCC = fields.Char(string="ID BCC", compute="_compute_Id_BCC", store=True)
 
@@ -30,8 +31,13 @@ class BangChamCong(models.Model):
                 record.Id_BCC = ""
     
     # Đăng ký ca làm
+    # Đăng ký ca làm
     dang_ky_ca_lam_id = fields.Many2one('dang_ky_ca_lam_theo_ngay', string="Đăng ký ca làm")
-    ca_lam = fields.Selection(related='dang_ky_ca_lam_id.ca_lam', store=True, string="Ca làm")
+    ca_lam = fields.Selection([
+        ("Sáng", "Sáng"),
+        ("Chiều", "Chiều"),
+        ("Cả ngày", "Cả Ngày"),
+    ], string="Ca làm", default="Cả ngày", required=True)
 
     @api.onchange('nhan_vien_id', 'ngay_cham_cong')
     def _onchange_dang_ky_ca_lam(self):
@@ -42,6 +48,10 @@ class BangChamCong(models.Model):
                     ('ngay_lam', '=', record.ngay_cham_cong)
                 ], limit=1)
                 record.dang_ky_ca_lam_id = dk_ca_lam.id if dk_ca_lam else False
+                
+                # If shift registration exists, auto-fill ca_lam
+                if dk_ca_lam:
+                    record.ca_lam = dk_ca_lam.ca_lam
             else:
                 record.dang_ky_ca_lam_id = False
 

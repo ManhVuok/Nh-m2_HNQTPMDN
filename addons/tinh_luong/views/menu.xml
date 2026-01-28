@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tinh_luong_category" name="Tính Lương" parent="nhan_su.menu_root" sequence="30"/>
+    <menuitem id="menu_bang_luong" name="Bảng Lương" parent="menu_tinh_luong_category" action="action_bang_luong" sequence="1"/>
+</odoo>

@@ -3,19 +3,19 @@ version: '3.5'
 services:
   postgres-odoo-base-15-01:
     container_name: postgres_odoo-base-15-01
-    image: postgres:10-alpine
+    image: postgres:13
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       POSTGRES_USER: ${POSTGRES_USER:-odoo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
       PGDATA: /data/postgres
     volumes:
-       - /home/ttdn/ttdn_k15/database_ttdn/cntt15_01_db/_data:/data/postgres
+       - ./postgres_data_new:/data/postgres
     ports:
       - "5431:5432"
     # networks:
     #   - postgres
-    # restart: unless-stopped
+    restart: unless-stopped
 
   # pgadmin:
   #   container_name: pgadmin_container

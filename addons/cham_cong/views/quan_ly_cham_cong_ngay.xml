@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_quan_ly_cham_cong_ngay_form" model="ir.ui.view">
+            <field name="name">quan_ly_cham_cong_ngay.form</field>
+            <field name="model">quan_ly_cham_cong_ngay</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_load_employees" string="Lấy danh sách nhân viên" type="object" class="oe_highlight"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="ngay_cham_cong"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <!-- Summary info can go here -->
+                        </group>
+                        <notebook>
+                            <page string="Danh sách nhân viên">
+                                <field name="cham_cong_ids">
+                                    <tree editable="bottom" create="false" delete="false">
+                                        <field name="nhan_vien_id" readonly="1"/>
+                                        <field name="ca_lam"/>
+                                        <field name="gio_vao"/>
+                                        <field name="gio_ra"/>
+                                        <field name="phut_di_muon" readonly="1"/>
+                                        <field name="phut_ve_som" readonly="1"/>
+                                        <field name="trang_thai" readonly="1"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_quan_ly_cham_cong_ngay_tree" model="ir.ui.view">
+            <field name="name">quan_ly_cham_cong_ngay.tree</field>
+            <field name="model">quan_ly_cham_cong_ngay</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="ngay_cham_cong"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_quan_ly_cham_cong_ngay" model="ir.actions.act_window">
+            <field name="name">Chấm công theo ngày</field>
+            <field name="res_model">quan_ly_cham_cong_ngay</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+    </data>
+</odoo>
